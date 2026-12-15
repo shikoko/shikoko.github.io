@@ -3,10 +3,9 @@
      on the site, rendered by tools/build.cjs at 1200x630 for the home page's
      og:image, and at 1280x640 for the repository's social preview on GitHub.
      The CV keeps its own card, tools/social-card.html.
-     It looks like the home page in the dark: the dot field lit up around a
-     pixel cursor, the name in dot-matrix letters, and the halftone portrait
-     framed by the cursor's corner brackets. Keep the name and title in step
-     with the CV's card. -->
+     It looks like the home page in the dark: the name in dot-matrix letters,
+     and on the right the dot field lit up around a pixel cursor in its
+     corner brackets. Keep the name and title in step with the CV's card. -->
 <html lang="en-GB">
 <head>
 <meta charset="UTF-8">
@@ -32,16 +31,14 @@
   .site { margin-top: auto; display: flex; align-items: center; gap: 10px; font-size: 20px; letter-spacing: .04em; color: #98a1b0; }
   .site::after { content: ""; width: 11px; height: 22px; background: #38d9ff; }
 
-  /* The portrait, right of the words, with the cursor's brackets around it */
-  .portrait { position: absolute; right: 56px; bottom: 0; width: 440px; height: 440px; }
-  .portrait img { width: 100%; height: 100%; }
-  .brackets { position: absolute; right: 40px; bottom: 26px; width: 472px; height: 472px; }
-  .brackets i { position: absolute; width: 22px; height: 22px; border: 0 solid #eef1f6; }
-  .brackets i:nth-child(1) { left: 0; top: 0; border-left-width: 3px; border-top-width: 3px; }
-  .brackets i:nth-child(2) { right: 0; top: 0; border-right-width: 3px; border-top-width: 3px; }
-  .brackets i:nth-child(3) { left: 0; bottom: 0; border-left-width: 3px; border-bottom-width: 3px; }
-  .brackets i:nth-child(4) { right: 0; bottom: 0; border-right-width: 3px; border-bottom-width: 3px; }
-  .cursor { position: absolute; width: 14px; height: 14px; background: #fff; }
+  /* The pixel cursor in its corner brackets, right of the words */
+  .brackets { position: absolute; width: 56px; height: 56px; }
+  .brackets i { position: absolute; width: 18px; height: 18px; border: 0 solid #eef1f6; }
+  .brackets i:nth-child(1) { left: 0; top: 0; border-left-width: 4px; border-top-width: 4px; }
+  .brackets i:nth-child(2) { right: 0; top: 0; border-right-width: 4px; border-top-width: 4px; }
+  .brackets i:nth-child(3) { left: 0; bottom: 0; border-left-width: 4px; border-bottom-width: 4px; }
+  .brackets i:nth-child(4) { right: 0; bottom: 0; border-right-width: 4px; border-bottom-width: 4px; }
+  .cursor { position: absolute; width: 18px; height: 18px; background: #fff; }
 </style>
 </head>
 <body>
@@ -52,21 +49,23 @@
     <p class="platforms mono">Android &amp; iOS · London, UK</p>
     <p class="site mono">shikoko.github.io</p>
   </div>
-  <div class="portrait"><img src="../assets/work/portrait-dots.webp" alt=""></div>
   <div class="brackets" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
   <div class="cursor" aria-hidden="true"></div>
   <script>
-    // The dot field as the page draws it, lit up around the cursor at the brackets' corner.
+    // The dot field as the page draws it, at twice its size, lit up around the cursor.
     const canvas = document.querySelector("canvas"), ctx = canvas.getContext("2d");
-    const W = innerWidth, H = innerHeight, ratio = 2, GAP = 22, REACH = 190;
+    const W = innerWidth, H = innerHeight, ratio = 2, GAP = 33, REACH = 360;
     canvas.width = W * ratio; canvas.height = H * ratio;
-    const cx = W - 40 - 472 - 4, cy = H - 26 - 472 + 150;
-    const cursor = document.querySelector(".cursor");
-    cursor.style.left = cx - 7 + "px"; cursor.style.top = cy - 7 + "px";
+    // The cursor sits on a dot, three quarters of the way across.
+    const cx = GAP / 2 + GAP * Math.round((W * 0.76 - GAP / 2) / GAP), cy = GAP / 2 + GAP * Math.round((H * 0.5 - GAP / 2) / GAP);
+    const cursor = document.querySelector(".cursor"), brackets = document.querySelector(".brackets");
+    cursor.style.left = cx - 9 + "px"; cursor.style.top = cy - 9 + "px";
+    brackets.style.left = cx - 28 + "px"; brackets.style.top = cy - 28 + "px";
     for (let y = GAP / 2; y < H; y += GAP) {
       for (let x = GAP / 2; x < W; x += GAP) {
-        const k = Math.max(0, 1 - Math.hypot(x - cx, y - cy) / REACH), s = Math.round((1.5 + k * 3) * ratio);
-        ctx.fillStyle = `rgba(160, 172, 194, ${0.16 + k * 0.62})`;
+        if (x === cx && y === cy) continue;
+        const k = Math.max(0, 1 - Math.hypot(x - cx, y - cy) / REACH), s = Math.round((2.2 + k * k * 9) * ratio);
+        ctx.fillStyle = `rgba(160, 172, 194, ${0.16 + k * 0.76})`;
         ctx.fillRect(Math.round(x * ratio - s / 2), Math.round(y * ratio - s / 2), s, s);
       }
     }
