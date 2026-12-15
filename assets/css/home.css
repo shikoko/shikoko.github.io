@@ -72,6 +72,7 @@
   z-index: -1;
   background: radial-gradient(60% 80% at 15% 50%, var(--glow), transparent 70%);
 }
+.banner.mathom { --glow: rgba(56, 217, 255, .15); }
 .banner.tributary { --glow: rgba(143, 107, 255, .2); }
 .banner.signature { --glow: rgba(255, 79, 154, .17); }
 .banner:hover { transform: translateY(-2px); box-shadow: 0 24px 44px -26px rgba(0, 0, 0, .7); }

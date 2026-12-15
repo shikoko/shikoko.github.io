@@ -28,7 +28,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Google+Sans:ital,wght@0,400;0,500;0,600;1,400&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="../assets/css/resume.css?v=24">
+  <link rel="stylesheet" href="../assets/css/resume.css?v=25">
 </head>
 
 <body>
@@ -288,23 +288,43 @@
 
     <section class="section" id="projects" aria-labelledby="projects-title">
       <h2 class="section-label" id="projects-title">Selected Personal Projects</h2>
-      <div class="entry entry-project">
-        <div class="entry-side">
-          <h3 class="org">Tributary</h3>
-          <p class="org-about">Open-source Git client</p>
-          <p class="dates">Nov 2026 – Present</p>
-          <ul class="entry-links">
-            <li><a href="https://github.com/shikoko/tributary">Source on GitHub<svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></a></li>
-            <li><a href="https://shikoko.github.io/tributary/">Tributary's website<svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></a></li>
-          </ul>
+      <div class="entries">
+        <div class="entry entry-project">
+          <div class="entry-side">
+            <h3 class="org">MATHOM</h3>
+            <p class="org-about">Open-source home inventory app</p>
+            <p class="dates">Dec 2026 – Present</p>
+            <ul class="entry-links">
+              <li><a href="https://github.com/shikoko/mathom">Source on GitHub<svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></a></li>
+              <li><a href="https://github.com/shikoko/mathom/releases">Beta downloads<svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></a></li>
+            </ul>
+          </div>
+          <div class="entry-main">
+            <p class="project-lede">A local-first desktop app for macOS, Windows and Linux that keeps track of what you own, where it is, and the receipts and warranties that go with it.</p>
+            <ul class="bullets">
+              <li>Designed and developed the application from the ground up using Rust, Tauri and Svelte with TypeScript, on SQLite with full-text search.</li>
+              <li>Built in a read-only MCP server so AI apps such as Claude and Cursor can look things up in the library.</li>
+            </ul>
+          </div>
         </div>
-        <div class="entry-main">
-          <p class="project-lede">An open-source desktop Git client for macOS, Windows and Linux, designed to make Git workflows more approachable and accessible to everyone.</p>
-          <ul class="bullets">
-            <li>Designed and developed the application from the ground up using Rust, Tauri and React with TypeScript.</li>
-            <li>Focused on making everyday Git operations more approachable through an intuitive interface.</li>
-            <li>Independently handled architecture, implementation and product design.</li>
-          </ul>
+        <div class="entry entry-project">
+          <div class="entry-side">
+            <h3 class="org">Tributary</h3>
+            <p class="org-about">Open-source Git client</p>
+            <p class="dates">Nov 2026 – Present</p>
+            <ul class="entry-links">
+              <li><a href="https://github.com/shikoko/tributary">Source on GitHub<svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></a></li>
+              <li><a href="https://shikoko.github.io/tributary/">Tributary's website<svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></a></li>
+            </ul>
+          </div>
+          <div class="entry-main">
+            <p class="project-lede">An open-source desktop Git client for macOS, Windows and Linux, designed to make Git workflows more approachable and accessible to everyone.</p>
+            <ul class="bullets">
+              <li>Designed and developed the application from the ground up using Rust, Tauri and React with TypeScript.</li>
+              <li>Focused on making everyday Git operations more approachable through an intuitive interface.</li>
+              <li>Independently handled architecture, implementation and product design.</li>
+            </ul>
+          </div>
         </div>
       </div>
     </section>

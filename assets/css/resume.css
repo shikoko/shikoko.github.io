@@ -557,7 +557,7 @@ a:focus-visible, summary:focus-visible {
     color-scheme: light;
   }
 
-  html { font-size: 12px; scroll-behavior: auto; }
+  html { font-size: 11.5px; scroll-behavior: auto; }
   body {
     background: #fff;
     -webkit-print-color-adjust: exact;
