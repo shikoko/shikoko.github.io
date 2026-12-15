@@ -19,20 +19,23 @@ const maxPdfPages = 3;
 
 const fileUrl = (file) => "file://" + path.join(root, file);
 
-async function open(browser, file, viewport) {
+// The fonts each page draws with, all from Google Fonts. Without them the PDF
+// and the cards would quietly use fallback fonts, so the build stops instead.
+const cvFonts = [["Google Sans", "400"], ["JetBrains Mono", "400"]];
+const homeFonts = [["Doto", "900"], ["Geist", "400"], ["Geist Mono", "400"]];
+
+async function open(browser, file, fonts, viewport) {
   const page = await browser.newPage(viewport ? { viewport } : {});
   await page.goto(fileUrl(file), { waitUntil: "networkidle" });
   await page.evaluate(() => document.fonts.ready);
-  // The fonts come from Google Fonts. Without them the PDF and the card
-  // would quietly use fallback fonts, so stop instead. Each is asked for
-  // first, since a page only downloads the weights it draws text in.
-  const missing = await page.evaluate(async () => {
-    const fonts = [["Google Sans", "400"], ["JetBrains Mono", "400"]];
+  // Each font is asked for first, since a page only downloads the weights it
+  // draws text in.
+  const missing = await page.evaluate(async (fonts) => {
     await Promise.all(fonts.map(([family, weight]) => document.fonts.load(`${weight} 16px "${family}"`).catch(() => [])));
     return fonts
       .filter(([family, weight]) => !document.fonts.check(`${weight} 16px "${family}"`))
       .map(([family]) => family);
-  });
+  }, fonts);
   if (missing.length) throw new Error(`${file}: ${missing.join(" and ")} didn't load.`);
   return page;
 }
@@ -48,8 +51,8 @@ async function main() {
   const browser = await chromium.launch();
   try {
     // The home page is opened too, so its fonts are checked like the CV's.
-    await (await open(browser, "index.html")).close();
-    const cv = await open(browser, "cv/index.html");
+    await (await open(browser, "index.html", homeFonts)).close();
+    const cv = await open(browser, "cv/index.html", cvFonts);
     await cv.evaluate(() => { document.title = "Bogdan Roatis - CV"; });
     const pdf = await cv.pdf({
       path: path.join(site, "Bogdan-Roatis-CV.pdf"),
@@ -63,12 +66,12 @@ async function main() {
     pdfPagesBuilt = pages;
 
     const cards = [
-      { source: "tools/social-card.html", width: 1200, height: 630, file: path.join(site, "assets", "social-preview.png") },
-      { source: "tools/home-card.html", width: 1200, height: 630, file: path.join(site, "assets", "home-preview.png") },
-      { source: "tools/home-card.html", width: 1280, height: 640, file: path.join(out, "github-social-preview.png") },
+      { source: "tools/social-card.html", fonts: cvFonts, width: 1200, height: 630, file: path.join(site, "assets", "social-preview.png") },
+      { source: "tools/home-card.html", fonts: homeFonts, width: 1200, height: 630, file: path.join(site, "assets", "home-preview.png") },
+      { source: "tools/home-card.html", fonts: homeFonts, width: 1280, height: 640, file: path.join(out, "github-social-preview.png") },
     ];
-    for (const { source, width, height, file } of cards) {
-      const card = await open(browser, source, { width, height });
+    for (const { source, fonts, width, height, file } of cards) {
+      const card = await open(browser, source, fonts, { width, height });
       await card.screenshot({ path: file });
       await card.close();
     }
