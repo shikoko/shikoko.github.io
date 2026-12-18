@@ -456,18 +456,6 @@ a:focus-visible, summary:focus-visible {
 }
 .skill-group li { font-size: .95rem; line-height: 1.75; }
 
-/* ---------- Education and languages ---------- */
-
-.languages {
-  display: flex;
-  flex-wrap: wrap;
-  gap: .6rem 2.5rem;
-  margin-top: 1.6rem;
-}
-.languages div { display: flex; gap: .6rem; align-items: baseline; }
-.languages dt { font-weight: 600; color: var(--ink); }
-.languages dd { color: var(--muted); }
-
 /* ---------- Contact ---------- */
 
 .contact-list { max-width: 40rem; }
@@ -614,7 +602,6 @@ a:focus-visible, summary:focus-visible {
   .entry-side .dates, .entry-side .place { display: inline; white-space: normal; }
   .entry-side .place::before { content: " · "; }
   .entry-side .dates { display: inline-block; margin-top: .45rem; }
-  .languages { margin-top: .8rem; }
 
   /* Keep headings with what follows, and never cut a bullet in half. */
   .role-head, .role-context { break-after: avoid; page-break-after: avoid; }
