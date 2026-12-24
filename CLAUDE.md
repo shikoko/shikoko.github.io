@@ -86,7 +86,8 @@ The two pages have their own designs.
 - **Always dark:** pure black, warm near-white text (`--ink`) and points of light. There's no theme button and no light version.
 - **One field of points:** the same points make every scene. Between chapters they leave one by one, swirl and settle into the next scene, so nothing cuts or slides in from outside. Scenes turn slowly by themselves and lean towards the pointer or finger, and the points near it stir and brighten.
 - **Words stay ordinary text** at the foot of the screen (beside the scene on wide screens), in Geist, and must never overlap a scene. Mrs Saint Delafield is only for the handwriting in the Signature scene.
+- **A way in:** the first screen ends in "Scroll down" over two chevrons of dots whose light runs downwards. It fades as soon as the page moves, and tapping it goes to the first section.
 - **Two section colours:** amber (`--personal`) for personal projects and blue (`--worked`) for the apps, in the header and in the points that write each section's name.
 - **Readable greys:** secondary text uses `--muted`, which keeps at least 7:1 contrast on black.
 - **No libraries:** `stardust.js` uses WebGL2 directly. It draws fewer pixels when a device can't keep up, starts again if the browser takes the graphics away, and is laid out separately for tall and wide windows.
-- **Reduced motion:** the points hold still and change only with scrolling, the loops show their stills, and the words don't slide.
+- **Reduced motion:** the points hold still and change only with scrolling, the loops show their stills, the words don't slide and the scroll cue's chevrons stay lit.
