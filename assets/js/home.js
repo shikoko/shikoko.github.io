@@ -1,162 +1,125 @@
-// The home page's own behaviour: the dot field, the pixel cursor and its brackets, the portrait's
-// lens, the STEM loops and the marker on the section being read. The theme button is theme.js.
+// The home page's own behaviour: which chapter is on screen, the two parts named at the top, the
+// pictures that open larger, and the clock and pointer the points of light follow (stardust.js).
 (function () {
-  var root = document.documentElement;
-  var reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
-  var finePointer = window.matchMedia("(pointer: fine)");
+  const root = document.documentElement, sky = document.querySelector(".sky"), viewer = document.querySelector(".viewer");
+  const chapters = [...document.querySelectorAll("main > section")], parts = [...document.querySelectorAll(".part")];
+  const calm = matchMedia("(prefers-reduced-motion: reduce)");
+  const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
+  const smooth = (a, b, x) => { x = clamp((x - a) / (b - a)); return x * x * (3 - 2 * x); };
 
-  // Dot field: a fixed grid of small dots. Only the ones near the pointer grow and brighten,
-  // and they settle back when the pointer leaves the window.
-  var field = document.querySelector(".dot-field"), ctx = field.getContext("2d");
-  var GAP = 22, REACH = 190;
-  var width = 0, height = 0, ratio = 1, colour = "160, 172, 194", rest = 0.16, gain = 0.6;
-  var px = 0, py = 0, gx = 0, gy = 0, glow = 0, want = 0, queued = false;
-  function readColours() {
-    var style = getComputedStyle(root);
-    colour = style.getPropertyValue("--dot").trim();
-    rest = parseFloat(style.getPropertyValue("--dot-rest"));
-    gain = parseFloat(style.getPropertyValue("--dot-gain"));
-  }
-  function draw() {
-    ctx.clearRect(0, 0, field.width, field.height);
-    var size = Math.max(1, Math.round(1.5 * ratio)), near = [];
-    ctx.fillStyle = "rgba(" + colour + ", " + rest + ")";
-    for (var y = GAP / 2; y < height; y += GAP) {
-      for (var x = GAP / 2; x < width; x += GAP) {
-        var k = glow > 0 ? glow * Math.max(0, 1 - Math.hypot(x - gx, y - gy) / REACH) : 0;
-        if (k > 0.02) { near.push(x, y, k); continue; }
-        ctx.fillRect(Math.round(x * ratio - size / 2), Math.round(y * ratio - size / 2), size, size);
-      }
-    }
-    for (var i = 0; i < near.length; i += 3) {
-      var s = Math.round((1.5 + near[i + 2] * 3) * ratio);
-      ctx.fillStyle = "rgba(" + colour + ", " + (rest + near[i + 2] * gain) + ")";
-      ctx.fillRect(Math.round(near[i] * ratio - s / 2), Math.round(near[i + 1] * ratio - s / 2), s, s);
-    }
-  }
-  function frame() {
-    queued = false;
-    var snap = reduceMotion.matches;
-    gx += (px - gx) * (snap ? 1 : 0.35);
-    gy += (py - gy) * (snap ? 1 : 0.35);
-    glow += (want - glow) * (snap ? 1 : 0.16);
-    if (Math.abs(want - glow) < 0.01) glow = want;
-    draw();
-    if (glow !== want || Math.abs(px - gx) > 0.4 || Math.abs(py - gy) > 0.4) queue();
-  }
-  function queue() { if (!queued) { queued = true; requestAnimationFrame(frame); } }
-  function resize() {
-    ratio = Math.min(2, window.devicePixelRatio || 1);
-    width = innerWidth; height = innerHeight;
-    field.width = width * ratio; field.height = height * ratio;
-    draw();
-  }
-  readColours(); resize();
-  addEventListener("resize", resize);
-  // theme.js switches the theme inside a view transition; redrawing here puts the new colours
-  // in the picture of the new page.
-  document.addEventListener("themechange", function () { readColours(); draw(); });
+  // What the points follow: the clock, the page's position in chapters, the window and the pointer.
+  const view = { time: 0, position: 0, width: 1, height: 1, ratio: 1, tall: true, top: 0, free: [], x: 0, y: 0, hover: 0 };
+  let canvas = null, stars = null, quality = 1, aim = 0, reading = null, shape = null, pointer = { x: 0, y: 0, on: 0 }, last = 0;
 
-  // Cursor: a pixel that follows the pointer and always stays visible. The brackets frame the
-  // innermost link or button under it, or else the card it's in, so links inside a card stay usable.
-  var cursor = document.querySelector(".cursor"), brackets = document.querySelector(".brackets");
-  var readX = document.querySelector(".readout-x"), readY = document.querySelector(".readout-y"), readLabel = document.querySelector(".readout-label");
-  var SNAP = "a, button, [data-snap]";
-  var target = null, live = false;
-  function pad(n) { return String(Math.max(0, Math.round(n))).padStart(4, "0"); }
+  function size() {
+    view.width = innerWidth; view.height = sky.clientHeight;
+    view.tall = view.width < view.height;
+    view.ratio = Math.min(devicePixelRatio || 1, 2) * quality;
+    // How much height the header takes, and how far down each chapter's words start.
+    view.top = view.tall ? 62 : 0;
+    view.free = chapters.map((c) => c.firstElementChild.offsetTop - c.offsetTop);
+    if (!stars) return;
+    canvas.width = Math.round(view.width * view.ratio); canvas.height = Math.round(view.height * view.ratio);
+    stars.resize();
+  }
+
+  // The page rests on each chapter, then changes to the next one between them.
   function place() {
-    cursor.style.transform = "translate(" + px + "px, " + py + "px)";
-    if (target) {
-      var r = target.getBoundingClientRect(), p = r.height < 30 ? 5 : 7;
-      brackets.style.width = r.width + p * 2 + "px";
-      brackets.style.height = r.height + p * 2 + "px";
-      brackets.style.transform = "translate(" + (r.left - p) + "px, " + (r.top - p) + "px)";
-    } else {
-      brackets.style.width = "22px"; brackets.style.height = "22px";
-      brackets.style.transform = "translate(" + (px - 11) + "px, " + (py - 11) + "px)";
-    }
-    readX.textContent = pad(px);
-    readY.textContent = pad(py + scrollY);
-  }
-  function aim(t) {
-    if (t === target) return;
-    target = t;
-    brackets.classList.toggle("on", !!t);
-    cursor.classList.toggle("on-link", !!t && t.matches("a, button"));
-    // Inside the black STEM band the brackets are drawn light in both themes.
-    var band = t && t.closest(".stem-band");
-    brackets.style.color = !t ? "" : band && band !== t ? "#eef1f6" : getComputedStyle(t).getPropertyValue("--c").trim();
-    readLabel.textContent = t ? "→ " + (t.dataset.label || t.textContent.trim().toLowerCase().slice(0, 22)) : "—";
-  }
-  function leave() { want = 0; queue(); live = false; root.classList.remove("pointer-live"); aim(null); }
-  if (finePointer.matches) {
-    addEventListener("pointermove", function (e) {
-      if (e.pointerType !== "mouse") return;
-      // Ignore the event some browsers send at 0,0 before the pointer has really moved.
-      if (!live && e.clientX === 0 && e.clientY === 0) return;
-      if (!live) { live = true; root.classList.add("pointer-live"); gx = e.clientX; gy = e.clientY; }
-      px = e.clientX; py = e.clientY; want = 1; queue();
-      aim(e.target.closest ? e.target.closest(SNAP) : null);
-      place();
-    }, { passive: true });
-    addEventListener("scroll", function () {
-      if (!live) return;
-      var under = document.elementFromPoint(px, py);
-      aim(under ? under.closest(SNAP) : null);
-      place();
-    }, { passive: true });
-    document.addEventListener("mouseout", function (e) { if (!e.relatedTarget) leave(); });
-    addEventListener("blur", leave);
+    let i = 0;
+    while (i < chapters.length - 1 && chapters[i + 1].offsetTop <= scrollY + 1) i++;
+    const part = clamp((scrollY - chapters[i].offsetTop) / chapters[i].offsetHeight), at = i + part;
+    reading = { chapter: chapters[i], part, top: chapters[i].offsetTop };
+    aim = Math.min(chapters.length - 1, i + smooth(0.12, 0.88, part));
+    const near = Math.min(chapters.length - 1, Math.round(at)), here = chapters[near];
+    chapters.forEach((c, k) => {
+      const on = c === here && Math.abs(at - k) < 0.24, loop = c.querySelector(".loop");
+      c.classList.toggle("on", on);
+      if (loop && on && !calm.matches) loop.play().catch(() => {});
+      else if (loop) loop.pause();
+    });
+    parts.forEach((p) => { if (p.dataset.part === here.dataset.part) p.setAttribute("aria-current", "true"); else p.removeAttribute("aria-current"); });
+    // Each chapter after a part's opening fills one of its bars.
+    parts.forEach((p) => {
+      const opens = chapters.findIndex((c) => c.id === p.dataset.part);
+      p.querySelectorAll("i").forEach((bar, k) => bar.style.setProperty("--read", clamp(aim - opens - k).toFixed(3)));
+    });
   }
 
-  // Portrait: the photo shows through a lens under the pointer; a tap shows all of it.
-  var portrait = document.querySelector(".portrait");
-  portrait.addEventListener("pointermove", function (e) {
-    if (e.pointerType !== "mouse") return;
-    var r = portrait.getBoundingClientRect();
-    portrait.style.setProperty("--x", e.clientX - r.left + "px");
-    portrait.style.setProperty("--y", e.clientY - r.top + "px");
-    portrait.classList.add("lens");
+  function step(seconds) {
+    const ease = (rate) => 1 - Math.exp(-seconds * rate);
+    if (!calm.matches) view.time += seconds;
+    view.position += (aim - view.position) * ease(7);
+    if (Math.abs(aim - view.position) < 1e-4) view.position = aim;
+    view.x += (pointer.x - view.x) * ease(12); view.y += (pointer.y - view.y) * ease(12);
+    view.hover += (pointer.on - view.hover) * ease(pointer.on ? 8 : 2.5);
+  }
+
+  // If a device can't keep up, draw fewer pixels rather than fewer frames, unless that doesn't help.
+  let times = [], before = 0;
+  function pace(seconds) {
+    if (before === Infinity || times.push(seconds) < 45) return;
+    const typical = times.sort((a, b) => a - b)[22];
+    times = [];
+    if (before && typical > before * 0.9) { quality /= 0.8; before = Infinity; size(); }
+    else if (typical > 0.024 && quality > 0.5) { quality *= 0.8; before = typical; size(); }
+  }
+  function frame(now) {
+    const seconds = Math.min(0.05, (now - last) / 1000);
+    last = now;
+    if (stars && !window.stepped) { step(seconds); stars.draw(); pace(seconds); }
+    requestAnimationFrame(frame);
+  }
+
+  // The points are laid out for a tall or a wide window, so turning a phone starts them again.
+  async function start() {
+    const own = document.createElement("canvas"), tall = shape = view.tall;
+    const icons = [...document.querySelectorAll(".app-list li")].map((li) => ({ src: li.dataset.icon, letters: li.dataset.letters, colour: li.dataset.colour }));
+    const made = await window.Stardust.create(own, view, chapters.map((c) => c.dataset.scene), { portrait: "assets/work/portrait.webp?v=2", icons });
+    if (!made || shape !== tall) return;
+    if (canvas) canvas.remove();
+    canvas = own; stars = made; root.classList.add("live");
+    size(); place(); view.position = aim; stars.draw();
+    sky.append(canvas);
+    // Phones can take the graphics away from a page in the background: start again when they do.
+    own.addEventListener("webglcontextlost", () => { if (canvas === own) { stars = null; own.remove(); start(); } }, { once: true });
+  }
+
+  addEventListener("resize", () => {
+    // Turning a phone changes how tall the chapters are: stay on the same one.
+    const { chapter, part, top } = reading;
+    if (chapter.offsetTop !== top) scrollTo({ top: chapter.offsetTop + part * chapter.offsetHeight, behavior: "instant" });
+    size(); place();
+    if (stars && shape !== view.tall) start();
   });
-  portrait.addEventListener("pointerleave", function () { portrait.classList.remove("lens"); });
-  portrait.addEventListener("click", function () { portrait.classList.toggle("developed"); });
+  addEventListener("scroll", place, { passive: true });
+  const follow = (e) => {
+    pointer.x = e.clientX; pointer.y = e.clientY;
+    if (view.hover < 0.02) { view.x = pointer.x; view.y = pointer.y; }
+    pointer.on = 1;
+  };
+  const leave = () => { pointer.on = 0; };
+  addEventListener("pointermove", follow, { passive: true });
+  addEventListener("pointerdown", follow, { passive: true });
+  addEventListener("touchmove", (e) => follow(e.touches[0]), { passive: true });
+  addEventListener("touchend", leave, { passive: true });
+  addEventListener("touchcancel", leave, { passive: true });
+  root.addEventListener("pointerleave", leave);
+  calm.addEventListener("change", place);
 
-  // The loops play like GIFs while they're on screen, and stop when they scroll away.
-  // With reduced motion, or without this script, each shows its still frame instead.
-  var loops = document.querySelectorAll("video.loop");
-  if ("IntersectionObserver" in window) {
-    var seen = new Set();
-    var update = function (video) {
-      if (seen.has(video) && !reduceMotion.matches) {
-        var playing = video.play();
-        if (playing) playing.catch(function () {});
-      } else {
-        video.pause();
-      }
-    };
-    var watcher = new IntersectionObserver(function (entries) {
-      entries.forEach(function (entry) {
-        if (entry.isIntersecting) seen.add(entry.target); else seen.delete(entry.target);
-        update(entry.target);
-      });
-    }, { threshold: 0.2 });
-    loops.forEach(function (video) { watcher.observe(video); });
-    if (reduceMotion.addEventListener) reduceMotion.addEventListener("change", function () { loops.forEach(update); });
-  }
+  // A chapter's picture or loop, larger.
+  document.querySelectorAll(".peek").forEach((button) => button.addEventListener("click", () => {
+    const large = button.firstElementChild.cloneNode(true);
+    if (large.tagName === "VIDEO") { large.muted = true; large.autoplay = !calm.matches; large.controls = calm.matches; }
+    viewer.lastElementChild.replaceChildren(large);
+    viewer.showModal();
+  }));
+  viewer.addEventListener("click", (e) => { if (e.target.tagName !== "VIDEO") viewer.close(); });
+  viewer.addEventListener("close", () => viewer.lastElementChild.replaceChildren());
 
-  // Mark the navigation link of the section being read.
-  var links = {};
-  document.querySelectorAll(".nav a").forEach(function (a) { links[a.hash.slice(1)] = a; });
-  var sections = document.querySelectorAll("main > section[id]");
-  var pending = false;
-  function markCurrent() {
-    pending = false;
-    var line = innerHeight * 0.35, current = null;
-    sections.forEach(function (s) { if (s.getBoundingClientRect().top <= line) current = s; });
-    Object.keys(links).forEach(function (id) { links[id].classList.toggle("is-current", !!current && current.id === id); });
-  }
-  function schedule() { if (!pending) { pending = true; requestAnimationFrame(markCurrent); } }
-  addEventListener("scroll", schedule, { passive: true });
-  addEventListener("resize", schedule);
-  markCurrent();
+  size(); place();
+  requestAnimationFrame(frame);
+  start().catch((error) => console.error(error));
+
+  // Lets a script move the clock by hand, to take stills: set window.stepped first.
+  window.drawAt = (time, position, hover) => { place(); Object.assign(view, { time, position: position === undefined ? aim : position }, hover || { hover: 0 }); stars.draw(); };
 })();
