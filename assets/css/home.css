@@ -55,6 +55,19 @@ p { margin: 12px 0 0; max-width: 40ch; text-wrap: pretty; }
 /* The points write these two headings themselves. */
 .live .written { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
+/* The first screen says there's more below: two chevrons of dots whose light runs downwards. */
+.scroll-cue {
+  position: absolute; left: 50%; top: 100vh; top: 100svh; display: grid; justify-items: center; gap: 6px; padding: 10px 20px 14px;
+  font-size: 15px; font-weight: 500; line-height: 1.3; white-space: nowrap; text-decoration: none;
+  transform: translate(-50%, calc(-100% - env(safe-area-inset-bottom))); transition: opacity .3s;
+}
+.scroll-cue svg { fill: currentColor; overflow: visible; filter: drop-shadow(0 0 5px #ffffffb0); }
+.scroll-cue g { animation: onward 1.8s ease-in-out infinite; }
+.scroll-cue g + g { animation-delay: .25s; }
+@keyframes onward { 0%, 100% { opacity: .25; transform: translateY(-3px); } 45% { opacity: 1; transform: translateY(3px); } }
+.live section:not(.on) .scroll-cue { opacity: 0; }
+@media (max-width: 799px) and (orientation: portrait) { #top { padding-bottom: calc(88px + env(safe-area-inset-bottom)); } }
+
 .peek { display: block; height: 84px; margin: 0 0 16px; padding: 0; border: 0; border-radius: 10px; overflow: hidden; background: none; box-shadow: 0 0 0 1px #ffffff30; cursor: zoom-in; }
 .peek :is(img, video) { display: block; width: auto; height: 100%; }
 /* The earlier apps: names and years, and from tablet width up what each one was. */
@@ -112,4 +125,5 @@ p { margin: 12px 0 0; max-width: 40ch; text-wrap: pretty; }
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
   .words, .part, .bars, .sky canvas { transition: none; }
+  .scroll-cue g { animation: none; }
 }
