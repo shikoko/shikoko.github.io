@@ -155,14 +155,42 @@ window.Stardust = (function () {
       for (let k = 0; k < count * 0.95; k++) { const b = k & 3, r = (R() * rows) | 0; put((R() * 2 - 1) * 1.15, (1.5 - b) * 0.42, (r / (rows - 1) - 0.5) * 0.7, 0.85, blend(colours[b], [1, 1, 1], R() < 0.12 ? 0.7 : 0.05), (r + 0.5) / rows); }
     });
 
-    // stem projector: the puck, its ring of lights, the beam and the picture.
+    // stem projector: the beam and the picture, from a domed disc you hold by its near side, with nine
+    // lights in a ring on top and three red buttons on either side of the hand.
     await scene("projector", () => {
       const yellow = light("#ffd45a"), green = light("#53e0b4"), red = light("#ff3b30");
-      for (let k = 0; k < count * 0.27; k++) { const a = R() * TAU, b = R() * TAU, r = 0.4 + Math.cos(b) * 0.15; put(r * Math.cos(a) - 0.45, Math.sin(b) * 0.12 - 0.5, r * Math.sin(a), 0.5, blend([0.35, 0.5, 0.55], green, clamp(0.5 + 0.5 * Math.cos(a - 5.6)) * 0.7), a / TAU); }
-      for (let k = 0; k < count * 0.1; k++) { const j = k % 12, a = (j / 12) * TAU, q = R() * TAU, r = Math.sqrt(R()) * 0.035; put(0.4 * Math.cos(a) - 0.45 + Math.cos(q) * r, -0.375, 0.4 * Math.sin(a) + Math.sin(q) * r, 1.7, blend(yellow, [1, 1, 1], 0.35), j / 12); }
-      for (let k = 0; k < count * 0.02; k++) { const q = R() * TAU, r = Math.sqrt(R()) * 0.025; put(-0.5 + (k % 3) * 0.08 + Math.cos(q) * r, -0.5 + Math.sin(q) * r, 0.55, 1.5, red, 0.5); }
-      const from = [-0.12, -0.44, -0.1], to = [0.62, 0.52, -0.9];
-      for (let k = 0; k < count * 0.36; k++) { const q = R() ** 0.7, a = R() * TAU, r = Math.sqrt(R()) * q; put(from[0] + (to[0] - from[0]) * q + Math.cos(a) * r * 0.62, from[1] + (to[1] - from[1]) * q + Math.sin(a) * r * 0.46, from[2] + (to[2] - from[2]) * q, 0.6 * (1 - q * 0.45), blend(green, [1, 1, 0.9], 0.5 * (1 - q)), -q); }
+      const wide = 0.56, high = 0.2, lean = 0.42, beam = -1.15, hand = beam + Math.PI, c = Math.cos(lean), t = Math.sin(lean);
+      const lamps = Array.from({ length: 9 }, (_, j) => [(j / 9) * TAU + 0.2, 0.57, yellow]);
+      for (const side of [-1, 1]) for (const j of [-1, 0, 1]) lamps.push([hand + side * 0.98 + j * 0.24, 0.86, red]);
+      const spots = lamps.map(([a, r, own]) => [Math.cos(a) * r * wide, Math.sin(a) * r * wide, own]);
+      // How high the disc is at a point: a dome with soft swells, and a bump under every light.
+      const top = (x, z) => {
+        const r = Math.min(1, Math.hypot(x, z) / wide);
+        let y = high * (1 - r ** 2.3) ** 0.6 + 0.013 * Math.cos(x * 17) * Math.cos(z * 16) * (1 - r * r);
+        for (const [u, v] of spots) y += 0.032 * Math.exp(-((x - u) ** 2 + (z - v) ** 2) / 0.0022);
+        return y;
+      };
+      const place = (x, y, z, size, colour, phase) => put(x - 0.42, y * c - z * t - 0.47, y * t + z * c, size, colour, phase);
+      for (let k = 0; k < count * 0.38; k++) {
+        const under = R() < 0.25, r = under ? 1 - R() ** 2 * 0.4 : Math.sqrt(R()), a = R() * TAU, x = Math.cos(a) * r * wide, z = Math.sin(a) * r * wide, e = 0.004;
+        const y = under ? -high * 0.75 * (1 - r ** 2.3) ** 0.6 : top(x, z);
+        let n = under ? [Math.cos(a) * r, -0.8 * Math.sqrt(1.02 - r * r) - 0.05, Math.sin(a) * r] : [top(x - e, z) - top(x + e, z), 2 * e, top(x, z - e) - top(x, z + e)];
+        const long = Math.hypot(...n);
+        n = n.map((q) => q / long);
+        // Only the side that faces the page, lit from above so its middle stands out, with a bright rim.
+        const facing = n[1] * Math.sin(lean + 0.22) + n[2] * Math.cos(lean + 0.22);
+        if (facing < 0.02) continue;
+        const lit = clamp(n[0] * 0.18 + n[1] * 0.95 + n[2] * 0.1) ** 5, rim = (1 - facing) ** 3;
+        let colour = blend([0.3, 0.42, 0.5], green, clamp(0.5 + 0.5 * Math.cos(a - beam))).map((q) => q * (0.12 + lit * 1.25 + rim * 1.4));
+        if (!under) for (const [u, v, own] of spots) { const near = Math.exp(-((x - u) ** 2 + (z - v) ** 2) / 0.004) * 0.9; colour = colour.map((q, i) => q + own[i] * near); }
+        place(x, y, z, 0.92, colour.map((q) => clamp(q)), a / TAU);
+      }
+      lamps.forEach(([, , own], j) => {
+        const [u, v] = spots[j], ring = own === yellow;
+        for (let k = 0; k < count * (ring ? 0.0045 : 0.004); k++) { const q = R() * TAU, r = Math.sqrt(R()) * 0.027, x = u + Math.cos(q) * r, z = v + Math.sin(q) * r; place(x, top(x, z) + 0.004, z, ring ? 1.7 : 1.5, ring ? blend(own, [1, 1, 1], 0.35) : own.map((i) => i * 0.8), j / 9); }
+      });
+      const from = [Math.cos(beam) * wide * 0.97 - 0.42, -Math.sin(beam) * wide * 0.97 * t - 0.47, Math.sin(beam) * wide * 0.97 * c], to = [0.55, 0.52, -0.9];
+      for (let k = 0; k < count * 0.31; k++) { const q = R() ** 0.7, a = R() * TAU, r = Math.sqrt(R()) * q; put(from[0] + (to[0] - from[0]) * q + Math.cos(a) * r * 0.62, from[1] + (to[1] - from[1]) * q + Math.sin(a) * r * 0.46, from[2] + (to[2] - from[2]) * q, 0.6 * (1 - q * 0.45), blend(green, [1, 1, 0.9], 0.5 * (1 - q)), -q); }
       for (let k = 0; k < count * 0.22; k++) {
         const u = R() * 2 - 1, v = R() * 2 - 1, edge = R() < 0.3, side = R() < 0.5, x = edge && side ? Math.sign(u) : u, y = edge && !side ? Math.sign(v) : v, w = 0.5 + 0.5 * Math.sin(x * 3 + y * 4 + 1);
         put(to[0] + x * 0.62, to[1] + y * 0.42, to[2] + 0.02, edge ? 1 : 0.8, blend(blend(green, yellow, w), [1, 0.5, 0.35], clamp(y * 0.5 + 0.1)), w);
@@ -345,7 +373,7 @@ void main() {
     signature: { w: 1.25, h: 0.45, x: 0.08, y: 0, sway: 0.3 },
     apps: { w: 1.08, h: 1.12, x: 0, y: 0, sway: 0.2, centred: true },
     player: { w: 1.2, h: 0.86, x: 0.34, y: -0.35, sway: 0.22 },
-    projector: { w: 1.12, h: 0.98, x: 0.22, y: 0.1, sway: 0.28 },
+    projector: { w: 1.14, h: 0.98, x: 0.22, y: 0.1, sway: 0.24 },
     icons: { w: 1.1, h: 0.72, x: 0, y: 0, sway: 0.42 },
     cv: { w: 1, h: 0.9, x: 0, y: 0, sway: 0.12, sea: true },
   };
