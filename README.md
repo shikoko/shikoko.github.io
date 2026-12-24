@@ -6,10 +6,10 @@ Bogdan Roatis's site, published at **https://shikoko.github.io/**: his projects 
 
 Two hand-written pages, with no framework or site generator:
 
-- **The home page**, [`index.html`](index.html) with [`assets/css/home.css`](assets/css/home.css) on top of the CV's stylesheet. It opens with his photo beside the introduction, then shows the projects (Tributary and Signature, each published from its own repository) as small versions of their README images, the two STEM apps with short silent loops on one black band, and the other apps with their store icons. Its pictures, loops and icons are in [`assets/work/`](assets/work/).
+- **The home page**, [`index.html`](index.html) with [`assets/css/home.css`](assets/css/home.css), [`assets/js/home.js`](assets/js/home.js) and [`assets/js/stardust.js`](assets/js/stardust.js). About 45,000 points of light, drawn with WebGL, form his portrait and then rearrange into a scene for each chapter as the page scrolls: his personal projects (Tributary, MATHOM and Signature, each published from its own repository), the apps he's worked on, and the CV. The header names the section being read. Its pictures, loops and icons are in [`assets/work/`](assets/work/).
 - **The CV**, [`cv/index.html`](cv/index.html) with [`assets/css/resume.css`](assets/css/resume.css): a scrolling, editorial layout with light and dark themes on screen, and an A4 print stylesheet for the PDF.
 
-Both pages share the theme button, [`assets/js/theme.js`](assets/js/theme.js), and the choice it saves.
+The CV's theme button is [`assets/js/theme.js`](assets/js/theme.js). The home page is always dark.
 
 `npm run build` ([`tools/build.cjs`](tools/build.cjs)) builds the site into `build/site/`. It copies the pages, checks that every file they link to is there, and renders these files with Chromium, through Playwright:
 

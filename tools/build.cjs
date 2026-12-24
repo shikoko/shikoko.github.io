@@ -22,7 +22,8 @@ const fileUrl = (file) => "file://" + path.join(root, file);
 // The fonts each page draws with, all from Google Fonts. Without them the PDF
 // and the cards would quietly use fallback fonts, so the build stops instead.
 const cvFonts = [["Google Sans", "400"], ["JetBrains Mono", "400"]];
-const homeFonts = [["Doto", "900"], ["Geist", "400"], ["Geist Mono", "400"]];
+const homeFonts = [["Geist", "600"], ["Mrs Saint Delafield", "400"]];
+const homeCardFonts = [["Geist", "600"]];
 
 async function open(browser, file, fonts, viewport) {
   const page = await browser.newPage(viewport ? { viewport } : {});
@@ -67,8 +68,8 @@ async function main() {
 
     const cards = [
       { source: "tools/social-card.html", fonts: cvFonts, width: 1200, height: 630, file: path.join(site, "assets", "social-preview.png") },
-      { source: "tools/home-card.html", fonts: homeFonts, width: 1200, height: 630, file: path.join(site, "assets", "home-preview.png") },
-      { source: "tools/home-card.html", fonts: homeFonts, width: 1280, height: 640, file: path.join(out, "github-social-preview.png") },
+      { source: "tools/home-card.html", fonts: homeCardFonts, width: 1200, height: 630, file: path.join(site, "assets", "home-preview.png") },
+      { source: "tools/home-card.html", fonts: homeCardFonts, width: 1280, height: 640, file: path.join(out, "github-social-preview.png") },
     ];
     for (const { source, fonts, width, height, file } of cards) {
       const card = await open(browser, source, fonts, { width, height });
@@ -88,13 +89,13 @@ async function main() {
   console.log(`The PDF has ${pdfPagesBuilt} pages.`);
 }
 
-// Every src, href and poster on the pages that points into the site must be
+// Every src, srcset, href, poster and data-icon on the pages that points into the site must be
 // a file the build made or copied.
 function checkLinks(pages) {
   const missing = [];
   for (const page of pages) {
     const html = fs.readFileSync(path.join(site, page), "utf8");
-    for (const [, url] of html.matchAll(/(?:src|href|poster)="([^"#]+)/g)) {
+    for (const [, url] of html.matchAll(/(?:src|srcset|href|poster|data-icon)="([^"#]+)/g)) {
       if (/^[a-z]+:/i.test(url) || url.startsWith("//")) continue;
       let file = path.join(site, path.dirname(page), url.split("?")[0]);
       if (url.endsWith("/")) file = path.join(file, "index.html");

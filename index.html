@@ -16,157 +16,134 @@
   <meta property="og:image:type" content="image/png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="Bogdan Roatis, Senior Mobile Engineer, Android and iOS, London, UK, in dot-matrix letters on a dark field of dots that light up around a pixel cursor in its corner brackets.">
+  <meta property="og:image:alt" content="Bogdan Roatis, Senior Mobile Engineer, Android and iOS, London, UK: his name written in points of light over a dark sea of glowing dots.">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="theme-color" content="#f3f4f6" media="(prefers-color-scheme: light)">
-  <meta name="theme-color" content="#0a0c11" media="(prefers-color-scheme: dark)">
-  <script>
-    // A theme chosen with the theme button wins over the system setting, before anything is drawn.
-    try { var saved = localStorage.getItem("theme"); if (saved === "light" || saved === "dark") document.documentElement.dataset.theme = saved; } catch (e) {}
-  </script>
+  <meta name="theme-color" content="#000000">
+  <meta name="color-scheme" content="dark">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%232b4a6f'/%3E%3Ctext x='32' y='43' font-family='Helvetica,Arial,sans-serif' font-size='27' font-weight='600' fill='%23f8f6f0' text-anchor='middle'%3EBR%3C/text%3E%3C/svg%3E">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Doto:wght@900&family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="assets/css/home.css?v=13">
+  <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Mrs+Saint+Delafield&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/css/home.css?v=14">
 </head>
 
 <body>
-  <canvas class="dot-field" aria-hidden="true"></canvas>
-  <div class="cursor" aria-hidden="true"></div>
-  <div class="brackets" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
-  <div class="readout" aria-hidden="true"><span>x <b class="readout-x">0000</b></span><span>y <b class="readout-y">0000</b></span><span class="readout-label">—</span></div>
-
-  <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
-    <symbol id="i-github" viewBox="0 0 16 16"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></symbol>
-    <symbol id="i-linkedin" viewBox="0 0 24 24"><path d="M20.45 20.45h-3.56v-5.57c0-1.33-.02-3.04-1.85-3.04-1.85 0-2.14 1.45-2.14 2.94v5.67H9.35V9h3.41v1.56h.05c.48-.9 1.64-1.85 3.37-1.85 3.6 0 4.27 2.37 4.27 5.46v6.28zM5.34 7.43a2.06 2.06 0 1 1 0-4.13 2.06 2.06 0 0 1 0 4.13zM7.12 20.45H3.56V9h3.56v11.45zM22.22 0H1.77C.79 0 0 .77 0 1.73v20.54C0 23.23.79 24 1.77 24h20.45c.98 0 1.78-.77 1.78-1.73V1.73C24 .77 23.2 0 22.22 0z"/></symbol>
-  </svg>
+  <div class="sky" aria-hidden="true"><picture class="still"><source media="(min-aspect-ratio: 1/1)" srcset="assets/work/stardust-wide.jpg?v=1"><img src="assets/work/stardust-phone.jpg?v=1" alt=""></picture></div>
 
   <a class="skip-link" href="#main">Skip to content</a>
 
   <header class="site-header">
-    <div class="wrap header-inner">
-      <a class="brand" href="#top"><span class="brand-mark" aria-hidden="true">BR</span>Bogdan Roatis</a>
-      <nav class="nav" aria-label="Sections">
-        <ul>
-          <li><a href="#projects">Projects</a></li>
-          <li><a href="#apps">Apps</a></li>
-        </ul>
-      </nav>
-      <div class="header-tools">
-        <button class="theme-toggle" type="button" data-reveal="pixels" data-label="theme" hidden><svg class="icon-moon" viewBox="0 0 11 11" aria-hidden="true"><path d="M3 0h4v1h-4zM2 1h3v1h-3zM1 2h3v1h-3zM0 3h3v1h-3zM0 4h3v1h-3zM0 5h3v1h-3zM0 6h3v1h-3zM10 6h1v1h-1zM0 7h4v1h-4zM9 7h2v1h-2zM1 8h9v1h-9zM2 9h7v1h-7zM3 10h5v1h-5z"/></svg><svg class="icon-sun" viewBox="0 0 11 11" aria-hidden="true"><path d="M5 0h1v1h-1zM1 1h1v1h-1zM5 1h1v1h-1zM9 1h1v1h-1zM2 2h1v1h-1zM8 2h1v1h-1zM4 3h3v1h-3zM3 4h5v1h-5zM0 5h2v1h-2zM3 5h5v1h-5zM9 5h2v1h-2zM3 6h5v1h-5zM4 7h3v1h-3zM2 8h1v1h-1zM8 8h1v1h-1zM1 9h1v1h-1zM5 9h1v1h-1zM9 9h1v1h-1zM5 10h1v1h-1z"/></svg><span class="visually-hidden theme-label">Use the dark theme</span></button>
-        <a class="cv-button" href="cv/" data-label="cv">CV <span aria-hidden="true">↗</span></a>
-      </div>
-    </div>
+    <nav aria-label="Sections">
+      <a class="part" href="#projects" data-part="projects">Personal projects<span class="bars" aria-hidden="true"><i></i><i></i><i></i></span></a>
+      <a class="part" href="#apps" data-part="apps">Apps I’ve worked on<span class="bars" aria-hidden="true"><i></i><i></i><i></i></span></a>
+    </nav>
+    <a class="cv-link" href="cv/">CV</a>
   </header>
 
-  <main id="main" class="wrap">
-    <section class="intro" id="top" aria-labelledby="name">
-      <div>
-        <p class="label">Senior Mobile Engineer · Android + iOS · London, UK</p>
-        <h1 class="name" id="name">Bogdan<br>Roatis</h1>
-        <p class="summary">13+ years building native apps for Android and iOS, from first idea to release. Most recently Mobile Lead at STEM, where I built the stem player iOS app from the ground <span class="nowrap">up.<span class="caret" aria-hidden="true"></span></span></p>
-        <ul class="profile-links">
-          <li><a class="chip" href="https://github.com/shikoko" data-label="github"><svg aria-hidden="true"><use href="#i-github"/></svg>shikoko</a></li>
-          <li><a class="chip" href="https://www.linkedin.com/in/bogdan-roatis/" data-label="linkedin"><svg aria-hidden="true"><use href="#i-linkedin"/></svg>bogdan-roatis</a></li>
-          <li><a class="chip" href="mailto:aetheern@gmail.com" data-label="email">aetheern@gmail.com</a></li>
+  <main id="main">
+    <section id="top" data-scene="portrait">
+      <div class="words">
+        <h1>Bogdan Roatis</h1>
+        <p class="when">Senior mobile engineer, London</p>
+        <p>13+ years building native apps for Android and iOS, from first idea to release. Most recently Mobile Lead at STEM.</p>
+        <p class="links"><a href="https://github.com/shikoko">GitHub</a><a href="https://www.linkedin.com/in/bogdan-roatis/">LinkedIn</a><a href="mailto:aetheern@gmail.com">Email</a></p>
+      </div>
+    </section>
+
+    <section id="projects" data-scene="projects" data-part="projects">
+      <div class="words">
+        <h2 class="written">Personal projects</h2>
+        <p class="when">2026 to present</p>
+        <p class="links"><a href="#tributary">Tributary</a><a href="#mathom">MATHOM</a><a href="#signature">Signature</a></p>
+      </div>
+    </section>
+
+    <section id="tributary" data-scene="tributary" data-part="projects">
+      <div class="words">
+        <button class="peek" type="button" aria-label="See Tributary larger"><img src="https://raw.githubusercontent.com/shikoko/tributary/HEAD/docs/images/overview.png" width="2560" height="1560" alt="" loading="lazy" decoding="async"></button>
+        <h3>Tributary</h3>
+        <p>A fast, friendly Git client for macOS, Windows and Linux.</p>
+        <p class="when">Personal project, 2026 to present</p>
+        <p class="links"><a href="https://shikoko.github.io/tributary/">Website</a><a href="https://github.com/shikoko/tributary">Source</a></p>
+      </div>
+    </section>
+
+    <section id="mathom" data-scene="mathom" data-part="projects">
+      <div class="words">
+        <button class="peek" type="button" aria-label="See MATHOM larger"><img src="https://raw.githubusercontent.com/shikoko/mathom/HEAD/docs/images/home.png" width="1600" height="1000" alt="" loading="lazy" decoding="async"></button>
+        <h3>MATHOM</h3>
+        <p>What you own and where it is, with its receipts and warranties.</p>
+        <p class="when">Personal project, 2026 to present</p>
+        <p class="links"><a href="https://github.com/shikoko/mathom/releases">Download beta</a><a href="https://github.com/shikoko/mathom">Source</a></p>
+      </div>
+    </section>
+
+    <section id="signature" data-scene="signature" data-part="projects">
+      <div class="words">
+        <button class="peek" type="button" aria-label="See Signature larger"><img src="assets/work/signature.webp" width="960" height="531" alt="" loading="lazy" decoding="async"></button>
+        <h3>Signature</h3>
+        <p>Make a Gmail signature by editing it in place.</p>
+        <p class="when">Personal project, 2026 to present</p>
+        <p class="links"><a href="https://shikoko.github.io/signature/">Open it</a><a href="https://github.com/shikoko/signature">Source</a></p>
+      </div>
+    </section>
+
+    <section id="apps" data-scene="apps" data-part="apps">
+      <div class="words">
+        <h2 class="written">Apps I’ve worked on</h2>
+        <p class="when">2013 to 2026</p>
+        <p class="links"><a href="#stem-player">stem player</a><a href="#stem-projector">stem projector</a><a href="#before">Before that</a></p>
+      </div>
+    </section>
+
+    <section id="stem-player" data-scene="player" data-part="apps">
+      <div class="words">
+        <button class="peek" type="button" aria-label="See stem player larger"><video class="loop" muted loop playsinline preload="none" poster="assets/work/stem-player.jpg?v=2" width="448" height="796"><source src="assets/work/stem-player.mp4?v=2" type="video/mp4"></video></button>
+        <h3>stem player</h3>
+        <p>A music creation app for iOS for splitting songs into stems and making remixes, built from the ground up in SwiftUI and taken through to the App Store.</p>
+        <p class="when">STEM (formerly Kano), Mobile Lead, 2023 to 2026</p>
+        <p class="when">Video by <a href="https://www.linkedin.com/in/jeong-mo-choi-76882a296/">Jeong Mo Choi</a></p>
+        <p class="links"><a href="https://apps.apple.com/us/app/stem-player/id6753893767">App Store</a></p>
+      </div>
+    </section>
+
+    <section id="stem-projector" data-scene="projector" data-part="apps">
+      <div class="words">
+        <button class="peek" type="button" aria-label="See stem projector larger"><video class="loop" muted loop playsinline preload="none" poster="assets/work/stem-projector.jpg?v=2" width="480" height="480"><source src="assets/work/stem-projector.mp4?v=2" type="video/mp4"></video></button>
+        <h3>stem projector</h3>
+        <p>A palm-sized video projector with a haptic touch ring, developed for Kanye West. Its launcher, settings and movie apps, built in Kotlin.</p>
+        <p class="when">STEM, Lead Android Engineer, 2022 to 2023</p>
+        <p class="when">Video by <a href="https://www.linkedin.com/in/james-hicks-16715ab0/">James Hicks</a></p>
+      </div>
+    </section>
+
+    <section id="before" data-scene="icons" data-part="apps">
+      <div class="words">
+        <h3>Before that</h3>
+        <p class="when">2013 to 2022</p>
+        <ul class="app-list">
+          <li data-letters="SK" data-colour="#8dffb8"><span class="app-name">SKOOT</span> <span class="app-when">2021 to 2022</span> <span class="app-what">Carbon-offset navigation, GPS and carpool app</span></li>
+          <li data-icon="assets/work/icons/peak.png"><a href="https://play.google.com/store/apps/details?id=com.brainbow.peak.app">Peak</a> <span class="app-when">2020</span> <span class="app-what">Brain-training games</span></li>
+          <li data-icon="assets/work/icons/monese.png"><a href="https://play.google.com/store/apps/details?id=com.monese.monese.live">Monese</a> <span class="app-when">2019 to 2020</span> <span class="app-what">Mobile money account for the UK and Europe</span></li>
+          <li data-letters="A" data-colour="#7fd0ff"><a href="https://github.com/Alfresco/alfresco-android-app">Alfresco</a> <span class="app-when">2017 to 2019</span> <span class="app-what">Open-source enterprise content apps, at Ness Digital Engineering</span></li>
+          <li data-icon="assets/work/icons/bunq.png"><a href="https://play.google.com/store/apps/details?id=com.bunq.android">bunq</a> <span class="app-when">2016 to 2017</span> <span class="app-what">Biometric sign-in from Veridium’s Android SDK, at VOX</span></li>
+          <li data-icon="assets/work/icons/text-free.png"><a href="https://play.google.com/store/apps/details?id=com.pinger.textfree">Text Free and Sideline</a> <span class="app-when">2013 to 2016</span> <span class="app-what">Android apps, at Softvision</span></li>
         </ul>
       </div>
-      <figure class="portrait" data-snap data-label="portrait">
-        <img class="portrait-dots" src="assets/work/portrait-dots.webp?v=1" width="1120" height="1120" alt="" decoding="async">
-        <img class="portrait-photo" src="assets/work/portrait.webp?v=2" width="560" height="560" alt="" decoding="async">
-        <figcaption class="label" aria-hidden="true">Hover to develop</figcaption>
-      </figure>
     </section>
 
-    <section class="section" id="projects" aria-labelledby="projects-title">
-      <div class="section-head"><h2 id="projects-title">Personal projects</h2><span class="label">2026 – present</span></div>
-      <div class="cards">
-        <article class="project" style="--c: var(--violet)">
-          <a class="banner tributary" href="https://shikoko.github.io/tributary/" data-label="tributary">
-            <span class="banner-id">
-              <span class="banner-name"><span class="app-mark"><img src="https://raw.githubusercontent.com/shikoko/tributary/HEAD/src-tauri/icons/app-icon.svg" width="1024" height="1024" alt=""></span>Tributary</span>
-              <span class="banner-line">A fast, friendly Git client for macOS, Windows and Linux.</span>
-            </span>
-            <img class="banner-window" src="https://raw.githubusercontent.com/shikoko/tributary/HEAD/docs/images/overview.png" width="2560" height="1560" alt="" loading="lazy" decoding="async">
-          </a>
-          <div class="project-meta">
-            <span class="project-links"><a href="https://shikoko.github.io/tributary/" data-label="tributary / website">Website <span aria-hidden="true">↗</span></a><a href="https://github.com/shikoko/tributary" data-label="tributary / source">Source <span aria-hidden="true">↗</span></a></span>
-            <span class="when">2026 – present</span>
-          </div>
-        </article>
-        <article class="project" style="--c: var(--cyan)">
-          <a class="banner mathom" href="https://github.com/shikoko/mathom" data-label="mathom">
-            <span class="banner-id">
-              <span class="banner-name"><span class="app-mark"><img src="https://raw.githubusercontent.com/shikoko/mathom/HEAD/src-tauri/icons/icon-source.svg" width="1024" height="1024" alt=""></span>MATHOM</span>
-              <span class="banner-line">What you own and where it is, with its receipts and warranties.</span>
-            </span>
-            <img class="banner-window" src="https://raw.githubusercontent.com/shikoko/mathom/HEAD/docs/images/home.png" width="1600" height="1000" alt="" loading="lazy" decoding="async">
-          </a>
-          <div class="project-meta">
-            <span class="project-links"><a href="https://github.com/shikoko/mathom/releases" data-label="mathom / beta">Download beta <span aria-hidden="true">↗</span></a><a href="https://github.com/shikoko/mathom" data-label="mathom / source">Source <span aria-hidden="true">↗</span></a></span>
-            <span class="when">2026 – present</span>
-          </div>
-        </article>
-        <article class="project" style="--c: var(--pink)">
-          <a class="banner signature" href="https://shikoko.github.io/signature/" data-label="signature">
-            <span class="banner-id">
-              <span class="banner-name"><span class="app-mark sized"><img src="https://raw.githubusercontent.com/shikoko/signature/HEAD/assets/favicon.svg" width="32" height="32" alt=""></span>Signature</span>
-              <span class="banner-line">Make a Gmail signature by editing it in place.</span>
-            </span>
-            <img class="banner-window" src="assets/work/signature.webp" width="960" height="531" alt="" loading="lazy" decoding="async">
-          </a>
-          <div class="project-meta">
-            <span class="project-links"><a href="https://shikoko.github.io/signature/" data-label="signature / open">Open it <span aria-hidden="true">↗</span></a><a href="https://github.com/shikoko/signature" data-label="signature / source">Source <span aria-hidden="true">↗</span></a></span>
-            <span class="when">2026 – present</span>
-          </div>
-        </article>
+    <section id="cv" data-scene="cv">
+      <div class="words">
+        <h2>Read the CV</h2>
+        <p>Every role in full, with skills and education.</p>
+        <p class="links"><a href="cv/">Open the CV</a><a href="Bogdan-Roatis-CV.pdf" download="Bogdan Roatis - CV.pdf">Download the PDF</a><a href="mailto:aetheern@gmail.com">Email</a></p>
       </div>
-    </section>
-
-    <section class="section" id="apps" aria-labelledby="apps-title">
-      <div class="section-head"><h2 id="apps-title">Apps I’ve worked on</h2><span class="label">2013 – 2026</span></div>
-      <div class="stem-band" data-snap data-label="stem">
-        <div class="stem-head"><h3 class="stem-name">STEM</h3><span>formerly Kano</span><span class="label stem-years">2022 – 2026</span></div>
-        <div class="stem-apps">
-          <article class="stem-app">
-            <div class="stem-media fade-foot">
-              <video class="loop" muted loop playsinline preload="none" poster="assets/work/stem-player.jpg?v=2" width="448" height="796" aria-hidden="true"><source src="assets/work/stem-player.mp4?v=2" type="video/mp4"></video>
-            </div>
-            <h4>stem player</h4>
-            <p>A music creation app for iOS for splitting songs into stems and making remixes, built from the ground up in SwiftUI and taken through to the App Store.</p>
-            <p class="stem-meta">Mobile Lead · 2023 – 2026</p>
-            <p class="stem-credit">Video by <a href="https://www.linkedin.com/in/jeong-mo-choi-76882a296/">Jeong Mo Choi</a></p>
-            <a class="stem-link" href="https://apps.apple.com/us/app/stem-player/id6753893767" data-label="app store">App Store <span aria-hidden="true">↗</span></a>
-          </article>
-          <article class="stem-app">
-            <div class="stem-media">
-              <video class="loop" muted loop playsinline preload="none" poster="assets/work/stem-projector.jpg?v=2" width="480" height="480" aria-hidden="true"><source src="assets/work/stem-projector.mp4?v=2" type="video/mp4"></video>
-            </div>
-            <h4>stem projector</h4>
-            <p>A palm-sized video projector with a haptic touch ring, developed for Kanye West. Its launcher, settings and movie apps, built in Kotlin on a shared set of modular libraries.</p>
-            <p class="stem-meta">Lead Android Engineer · 2022 – 2023</p>
-            <p class="stem-credit">Video by <a href="https://www.linkedin.com/in/james-hicks-16715ab0/">James Hicks</a></p>
-          </article>
-        </div>
-      </div>
-      <ul class="app-list">
-        <li data-snap data-label="skoot"><span class="app-icon" aria-hidden="true">SK</span><span class="app-name">SKOOT</span><span class="app-what">Carbon-offset navigation, GPS and carpool app</span><span class="app-when">2021 – 2022</span></li>
-        <li data-snap data-label="peak"><span class="app-icon"><img src="assets/work/icons/peak.png" width="128" height="128" alt="" loading="lazy"></span><a class="app-name" href="https://play.google.com/store/apps/details?id=com.brainbow.peak.app" data-label="peak">Peak <span aria-hidden="true">↗</span></a><span class="app-what">Brain-training games</span><span class="app-when">2020</span></li>
-        <li data-snap data-label="monese"><span class="app-icon"><img src="assets/work/icons/monese.png" width="128" height="128" alt="" loading="lazy"></span><a class="app-name" href="https://play.google.com/store/apps/details?id=com.monese.monese.live" data-label="monese">Monese <span aria-hidden="true">↗</span></a><span class="app-what">Mobile money account for the UK and Europe</span><span class="app-when">2019 – 2020</span></li>
-        <li data-snap data-label="alfresco"><span class="app-icon" aria-hidden="true">A</span><a class="app-name" href="https://github.com/Alfresco/alfresco-android-app" data-label="alfresco">Alfresco <span aria-hidden="true">↗</span></a><span class="app-what">Open-source enterprise content apps, at Ness Digital Engineering</span><span class="app-when">2017 – 2019</span></li>
-        <li data-snap data-label="bunq"><span class="app-icon"><img src="assets/work/icons/bunq.png" width="128" height="128" alt="" loading="lazy"></span><a class="app-name" href="https://play.google.com/store/apps/details?id=com.bunq.android" data-label="bunq">bunq <span aria-hidden="true">↗</span></a><span class="app-what">Biometric sign-in from Veridium’s Android SDK, at VOX</span><span class="app-when">2016 – 2017</span></li>
-        <li data-snap data-label="text free"><span class="app-icon pair"><img src="assets/work/icons/text-free.png" width="128" height="128" alt="" loading="lazy"><img src="assets/work/icons/sideline.png" width="128" height="128" alt="" loading="lazy"></span><a class="app-name" href="https://play.google.com/store/apps/details?id=com.pinger.textfree" data-label="text free">Text Free and Sideline <span aria-hidden="true">↗</span></a><span class="app-what">Android apps, at Softvision</span><span class="app-when">2013 – 2016</span></li>
-      </ul>
-    </section>
-
-    <section class="cv-card" id="cv" aria-labelledby="cv-title">
-      <div><h2 id="cv-title">CV</h2><p>Every role in full, with skills and education.</p></div>
-      <p class="cv-actions"><a class="button primary" href="cv/" data-label="read cv">Read the CV</a><a class="button secondary" href="Bogdan-Roatis-CV.pdf" download="Bogdan Roatis - CV.pdf" data-label="pdf">Download the PDF</a></p>
     </section>
   </main>
 
-  <script src="assets/js/theme.js?v=2"></script>
-  <script src="assets/js/home.js?v=1"></script>
+  <dialog class="viewer"><button type="button">Close</button><div></div></dialog>
+
+  <script src="assets/js/stardust.js?v=1"></script>
+  <script src="assets/js/home.js?v=2"></script>
 </body>
 </html>

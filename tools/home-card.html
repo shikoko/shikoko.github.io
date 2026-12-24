@@ -3,72 +3,80 @@
      on the site, rendered by tools/build.cjs at 1200x630 for the home page's
      og:image, and at 1280x640 for the repository's social preview on GitHub.
      The CV keeps its own card, tools/social-card.html.
-     It looks like the home page in the dark: the name in dot-matrix letters,
-     and on the right the dot field lit up around a pixel cursor in its
-     corner brackets. Keep the name and title in step with the CV's card. -->
+     It looks like the home page: the name written in points of light over a
+     sea of them, drawn on a plain canvas so it needs no graphics card. Keep
+     the portrait off it, and the name and title in step with the CV's card. -->
 <html lang="en-GB">
 <head>
 <meta charset="UTF-8">
 <title>Home page preview card</title>
-<link href="https://fonts.googleapis.com/css2?family=Doto:wght@900&family=Geist:wght@400;500&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; }
   html, body { width: 100vw; height: 100vh; overflow: hidden; }
-  body {
-    position: relative;
-    background: #0a0c11;
-    color: #c9cfda;
-    font-family: "Geist", sans-serif;
-    -webkit-font-smoothing: antialiased;
-  }
+  body { position: relative; background: #000; color: #f4f1ea; font-family: "Geist", sans-serif; -webkit-font-smoothing: antialiased; }
   canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
-  .mono { font-family: "Geist Mono", monospace; }
-
-  .text { position: absolute; z-index: 1; left: 80px; top: 76px; bottom: 70px; display: flex; flex-direction: column; }
-  .name { font: 900 124px/.86 "Doto", monospace; letter-spacing: -.01em; color: #eef1f6; }
-  .title { margin-top: 34px; font-size: 38px; font-weight: 500; letter-spacing: -.01em; color: #eef1f6; }
-  .platforms { margin-top: 12px; font-size: 22px; letter-spacing: .02em; color: #98a1b0; }
-  .site { margin-top: auto; display: flex; align-items: center; gap: 10px; font-size: 20px; letter-spacing: .04em; color: #98a1b0; }
-  .site::after { content: ""; width: 11px; height: 22px; background: #38d9ff; }
-
-  /* The pixel cursor in its corner brackets, right of the words */
-  .brackets { position: absolute; width: 56px; height: 56px; }
-  .brackets i { position: absolute; width: 18px; height: 18px; border: 0 solid #eef1f6; }
-  .brackets i:nth-child(1) { left: 0; top: 0; border-left-width: 4px; border-top-width: 4px; }
-  .brackets i:nth-child(2) { right: 0; top: 0; border-right-width: 4px; border-top-width: 4px; }
-  .brackets i:nth-child(3) { left: 0; bottom: 0; border-left-width: 4px; border-bottom-width: 4px; }
-  .brackets i:nth-child(4) { right: 0; bottom: 0; border-right-width: 4px; border-bottom-width: 4px; }
-  .cursor { position: absolute; width: 18px; height: 18px; background: #fff; }
+  h1 { position: absolute; clip-path: inset(50%); }
+  .text { position: absolute; left: 76px; right: 76px; top: 330px; display: flex; justify-content: space-between; align-items: baseline; }
+  .title { font-size: 36px; font-weight: 500; letter-spacing: -.02em; }
+  .platforms { font-size: 24px; color: #aaa69d; }
 </style>
 </head>
 <body>
   <canvas aria-hidden="true"></canvas>
-  <div class="text">
-    <h1 class="name">Bogdan<br>Roatis</h1>
-    <p class="title">Senior Mobile Engineer</p>
-    <p class="platforms mono">Android &amp; iOS · London, UK</p>
-    <p class="site mono">shikoko.github.io</p>
-  </div>
-  <div class="brackets" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
-  <div class="cursor" aria-hidden="true"></div>
+  <h1>Bogdan Roatis</h1>
+  <div class="text"><p class="title">Senior Mobile Engineer</p><p class="platforms">Android &amp; iOS · London, UK</p></div>
   <script>
-    // The dot field as the page draws it, at twice its size, lit up around the cursor.
-    const canvas = document.querySelector("canvas"), ctx = canvas.getContext("2d");
-    const W = innerWidth, H = innerHeight, ratio = 2, GAP = 33, REACH = 360;
-    canvas.width = W * ratio; canvas.height = H * ratio;
-    // The cursor sits on a dot, three quarters of the way across.
-    const cx = GAP / 2 + GAP * Math.round((W * 0.76 - GAP / 2) / GAP), cy = GAP / 2 + GAP * Math.round((H * 0.5 - GAP / 2) / GAP);
-    const cursor = document.querySelector(".cursor"), brackets = document.querySelector(".brackets");
-    cursor.style.left = cx - 9 + "px"; cursor.style.top = cy - 9 + "px";
-    brackets.style.left = cx - 28 + "px"; brackets.style.top = cy - 28 + "px";
-    for (let y = GAP / 2; y < H; y += GAP) {
-      for (let x = GAP / 2; x < W; x += GAP) {
-        if (x === cx && y === cy) continue;
-        const k = Math.max(0, 1 - Math.hypot(x - cx, y - cy) / REACH), s = Math.round((2.2 + k * k * 9) * ratio);
-        ctx.fillStyle = `rgba(160, 172, 194, ${0.16 + k * 0.76})`;
-        ctx.fillRect(Math.round(x * ratio - s / 2), Math.round(y * ratio - s / 2), s, s);
+    // The same card every time it's built: the points are placed by a seeded random.
+    let seed = 7;
+    const R = () => { seed = (seed + 0x6d2b79f5) | 0; let t = Math.imul(seed ^ (seed >>> 15), 1 | seed); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+    const gauss = () => (R() + R() + R() - 1.5) / 1.5;
+    const W = innerWidth, H = innerHeight, ratio = 2;
+    const layer = (w, h) => Object.assign(document.createElement("canvas"), { width: w, height: h }).getContext("2d");
+    const blend = (a, b, k) => a.map((v, i) => v + (b[i] - v) * k);
+    const WARM = [255, 190, 130], ROSE = [255, 111, 174], BLUE = [74, 168, 255], WHITE = [255, 247, 235];
+
+    document.fonts.load("600 180px Geist").then(() => {
+      const points = layer(W * ratio, H * ratio);
+      points.scale(ratio, ratio); points.globalCompositeOperation = "lighter";
+      const dot = (x, y, r, colour, alpha) => { points.fillStyle = `rgba(${colour.map(Math.round)}, ${alpha})`; points.beginPath(); points.arc(x, y, r, 0, 7); points.fill(); };
+
+      // Dust, near and far.
+      for (let i = 0; i < 420; i++) { const near = R() < 0.12; dot(R() * W, R() * H, near ? 2 + R() * 4 : 0.4 + R(), [150, 165, 205], near ? 0.05 : 0.15 + R() * 0.35); }
+
+      // The name, brighter along its edges.
+      const name = layer(W, H), size = (W - 152) / 6.45;
+      name.font = `600 ${size}px Geist`; name.letterSpacing = "-0.03em"; name.fillStyle = "#fff"; name.textBaseline = "alphabetic";
+      const wide = name.measureText("Bogdan Roatis").width, fit = (W - 144) / wide;
+      name.setTransform(fit, 0, 0, fit, 70, 262); name.fillText("Bogdan Roatis", 0, 0);
+      const ink = name.getImageData(0, 0, W, H).data, inside = (x, y) => ink[((y | 0) * W + (x | 0)) * 4 + 3] > 120;
+      for (let placed = 0; placed < 23000;) {
+        const x = 60 + R() * (W - 120), y = 70 + R() * 260;
+        if (!inside(x, y)) continue;
+        const edge = !(inside(x - 4, y) && inside(x + 4, y) && inside(x, y - 4) && inside(x, y + 4));
+        if (!edge && R() < 0.45) continue;
+        const k = x / W, colour = blend(WHITE, k < 0.5 ? WARM : ROSE, Math.abs(k - 0.5) * 1.3);
+        dot(x + gauss(), y + gauss(), 0.5 + R() * 0.8, colour, (edge ? 0.75 : 0.42) * (0.5 + R() * 0.5));
+        placed++;
       }
-    }
+
+      // The sea, from blue to pink, its near points larger and out of focus.
+      for (let z = 0; z < 46; z++) {
+        const far = 1 / (0.42 + z * 0.13), y0 = 392 + far * 104;
+        for (let i = -90; i <= 90; i++) {
+          const x = W / 2 + i * far * 27, wave = Math.sin(i * 0.13 + z * 0.35) * 0.5 + Math.sin(z * 0.5 - i * 0.06) * 0.5;
+          if (x < -20 || x > W + 20) continue;
+          const crest = Math.max(0, wave), soft = Math.max(0, far - 1.1);
+          dot(x, y0 - wave * far * 13, 0.7 + far * 1.5 + crest * far * 0.9 + soft * 2, blend(BLUE, ROSE, x / W), (0.16 + crest * 0.7) / (1 + soft * 1.6));
+        }
+      }
+
+      const page = document.querySelector("canvas"), c = page.getContext("2d");
+      page.width = W * ratio; page.height = H * ratio;
+      c.globalCompositeOperation = "lighter";
+      // The glow: the same points, blurred twice, under the sharp ones.
+      for (const [blur, alpha] of [[36, 0.55], [9, 0.6], [0, 1]]) { c.filter = blur ? `blur(${blur * ratio}px)` : "none"; c.globalAlpha = alpha; c.drawImage(points.canvas, 0, 0); }
+    });
   </script>
 </body>
 </html>
